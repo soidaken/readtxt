@@ -31,12 +31,12 @@ jobs:
           $dotnetTools = Join-Path $env:USERPROFILE ".dotnet\tools"
           $dotnetTools | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      - name: Install nsh CLI (v0.7.2)
+      - name: Install nsh CLI (v0.8.0)
         shell: pwsh
         run: |
           $nshZip = Join-Path $env:RUNNER_TEMP "nsh-windows-x86_64.zip"
           $nshDir = Join-Path $env:RUNNER_TEMP "nsh"
-          Invoke-WebRequest -Uri "https://github.com/longbridge/nsh/releases/download/v0.7.2/nsh-windows-x86_64.zip" -OutFile $nshZip
+          Invoke-WebRequest -Uri "https://github.com/longbridge/nsh/releases/download/v0.8.0/nsh-windows-x86_64.zip" -OutFile $nshZip
           Expand-Archive -Path $nshZip -DestinationPath $nshDir -Force
           $nshExe = Get-ChildItem -Path $nshDir -Filter "nsh.exe" -Recurse | Select-Object -First 1 -ExpandProperty FullName
           if (-not $nshExe) { throw "nsh.exe not found after extracting nsh-windows-x86_64.zip" }
