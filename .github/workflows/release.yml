@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup .NET 8 SDK (for WiX)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install WiX Toolset CLI
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+
+      - name: Build Windows MSI & portable ZIP
+        shell: pwsh
+        run: |
+          if (-not (Get-Command nsh -ErrorAction SilentlyContinue)) {
+            Write-Host "nsh CLI not found on PATH; set NSH_EXE or install nsh before running this workflow."
+            exit 1
+          }
+          pwsh -NoProfile -File scripts/package-installer.ps1 -Format msi
+
+      - name: Upload unsigned release artifacts
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: readtxt-windows-unsigned
+          path: |
+            .nsh/dist/readtxt-setup.msi
+            .nsh/dist/readtxt.zip
+
+      # Optional: Free code signing provided by SignPath.io (enabled once repository is enrolled)
+      # Required GitHub repository variables/secrets:
+      #   vars.SIGNPATH_ORGANIZATION_ID, vars.SIGNPATH_PROJECT_SLUG, vars.SIGNPATH_SIGNING_POLICY_SLUG
+      #   secrets.SIGNPATH_API_TOKEN
+      - name: Submit signing request to SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && github.event_name == 'push' }}
+        uses: SignPath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: .nsh/dist/signed

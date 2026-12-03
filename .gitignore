@@ -1,0 +1,17 @@
+.nsh/
+target/
+ext/*/target/
+node_modules/
+*.tmp
+*.bak
+*.msi
+*.exe
+*.zip
+*.pfx
+*.p12
+*.key
+*.pem
+.env
+.env.*
+.DS_Store
+Thumbs.db

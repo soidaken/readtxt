@@ -1,0 +1,27 @@
+{
+  "name": "readtxt",
+  "id": "dev.readtxt.app",
+  "version": "0.1.0",
+  "build": 1,
+  "icon": "assets/icon.png",
+  "theme": "theme.json",
+  "singleInstance": true,
+  "fileTypes": [
+    {
+      "name": "Text Document",
+      "extensions": ["txt", "md", "markdown", "log", "json", "jsonc", "toml", "yaml", "yml", "ini", "cfg", "conf", "csv", "tsv", "rs", "ts", "tsx", "js", "jsx", "py", "xml", "html", "css"]
+    }
+  ],
+  "window": {
+    "title": "readtxt",
+    "defaultSize": { "width": 1120, "height": 1110 },
+    "minSize": { "width": 560, "height": 380 },
+    "titleBar": { "style": "hidden", "height": 36 },
+    "shadow": true
+  },
+  "dependencies": {
+    "readtxt-native": {
+      "path": "ext/readtxt-native"
+    }
+  }
+}

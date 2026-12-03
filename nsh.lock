@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "readtxt-native",
+      "version": "0.1.0",
+      "path": "ext/readtxt-native",
+      "module": "readtxt-native"
+    }
+  ]
+}
